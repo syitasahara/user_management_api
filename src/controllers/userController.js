@@ -22,13 +22,11 @@ export const getUserById = async (req, res) => {
   }
 };
 
-// update user (only owner allowed — middleware should already check)
 export const updateUser = async (req, res) => {
   try {
     const id = Number(req.params.id);
     const { username, email, password } = req.body;
 
-    // build dynamic update query but always set updated_at
     const fields = [];
     const values = [];
     let idx = 1;
@@ -42,14 +40,12 @@ export const updateUser = async (req, res) => {
 
     if (!fields.length && !req.file) return res.status(400).json({ message: 'Nothing to update' });
 
-    // handle avatar upload if file present
     if (req.file) {
       const result = await uploadToCloudinary(req.file.buffer);
       fields.push(`avatar_url = $${idx++}`);
       values.push(result.secure_url);
     }
 
-    // updated_at
     fields.push(`updated_at = NOW()`);
 
     const query = `UPDATE users SET ${fields.join(', ')} WHERE id = $${idx} RETURNING id, username, email, role, avatar_url, updated_at`;
@@ -62,7 +58,6 @@ export const updateUser = async (req, res) => {
   }
 };
 
-// helper: upload buffer to cloudinary using stream
 const uploadToCloudinary = (fileBuffer) => {
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream({ folder: 'avatars' }, (err, result) => {

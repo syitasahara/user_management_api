@@ -14,7 +14,6 @@ export const verifyToken = (req, res, next) => {
   });
 };
 
-// helper middleware: only owner or admin allowed
 export const onlyOwnerOrAdmin = (req, res, next) => {
   const userId = Number(req.params.id) || null;
   if (!req.user) return res.status(401).json({ message: 'Not authenticated' });

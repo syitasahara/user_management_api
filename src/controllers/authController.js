@@ -17,7 +17,6 @@ export const register = async (req, res) => {
     const { rows } = await pool.query(query, [username, email, hashed]);
     res.status(201).json({ message: 'User registered', user: rows[0] });
   } catch (err) {
-    // detect unique constraint violation
     if (err.code === '23505') {
       return res.status(409).json({ message: 'Username or email already exists' });
     }
